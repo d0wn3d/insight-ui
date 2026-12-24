@@ -1,0 +1,75 @@
+diff --git a/node_modules/@dashevo/dashcore-lib/lib/networks.js b/node_modules/@dashevo/dashcore-lib/lib/networks.js
+index 2a6ddeb..b9144b2 100644
+--- a/node_modules/@dashevo/dashcore-lib/lib/networks.js
++++ b/node_modules/@dashevo/dashcore-lib/lib/networks.js
+@@ -151,20 +151,20 @@ function removeNetwork(network) {
+ addNetwork({
+   name: 'livenet',
+   alias: 'mainnet',
+-  pubkeyhash: 0x4c,
+-  privatekey: 0xcc,
+-  scripthash: 0x10,
++  pubkeyhash: 0x26,
++  privatekey: 0xc6,
++  scripthash: 0x0a,
+   xpubkey: 0x488b21e,    // 'xpub' (Bitcoin Default)
+   xprivkey: 0x488ade4,   // 'xprv' (Bitcoin Default)
+   xpubkey256bit: 0x0eecefc5,    // 'dpmp' (dashpay mainnet public)
+   xprivkey256bit: 0x0eecf02e,   // 'dpms' (dashpay mainnet secret)
+-  networkMagic: 0xbf0c6bbd,
+-  port: 9999,
++  networkMagic: 0x1ab2c3d4,
++  port: 12455,
+   dnsSeeds: [
+-    'dnsseed.darkcoin.io',
+-    'dnsseed.dashdot.io',
+-    'dnsseed.masternode.io',
+-    'dnsseed.dashpay.io',
++    'seed1.gobyte.network',
++    'seed2.gobyte.network',
++    'seed3.gobyte.network',
++    'seed4.gobyte.network',
+   ],
+ });
+ 
+@@ -177,9 +177,9 @@ var livenet = get('livenet');
+ addNetwork({
+   name: 'testnet',
+   alias: ['regtest', 'devnet', 'evonet', 'local'],
+-  pubkeyhash: 0x8c,
+-  privatekey: 0xef,
+-  scripthash: 0x13,
++  pubkeyhash: 0x70,
++  privatekey: 0xf0,
++  scripthash: 0x14,
+   xpubkey:    0x43587cf,    // 'tpub' (Bitcoin Default)
+   xprivkey:   0x04358394,   // 'tprv' (Bitcoin Default)
+   xpubkey256bit:    0x0eed270b,   // 'dptp' (dashpay testnet public) 
+@@ -195,12 +195,11 @@ var testnet = get('testnet');
+ // Add configurable values for testnet/regtest
+ 
+ var TESTNET = {
+-  PORT: 19999,
+-  NETWORK_MAGIC: BufferUtil.integerAsBuffer(0xcee2caff),
++  PORT: 13455,
++  NETWORK_MAGIC: BufferUtil.integerAsBuffer(0xd12bb37a),
+   DNS_SEEDS: [
+-    'testnet-seed.darkcoin.io',
+-    'testnet-seed.dashdot.io',
+-    'test.dnsseed.masternode.io',
++    'testnet-dns.gobyte.network',
++    'testnet2-dns.gobyte.network',
+   ],
+ };
+ 
+@@ -211,8 +210,8 @@ for (var key in TESTNET) {
+ }
+ 
+ var REGTEST = {
+-  PORT: 19994,
+-  NETWORK_MAGIC: BufferUtil.integerAsBuffer(0xfcc1b7dc),
++  PORT: 13565,
++  NETWORK_MAGIC: BufferUtil.integerAsBuffer(0xa1b3d57b),
+   DNS_SEEDS: [],
+ };
+ 

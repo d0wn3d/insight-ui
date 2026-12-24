@@ -1,0 +1,81 @@
+diff --git a/node_modules/@dashevo/dashcore-node/lib/services/dashd.js b/node_modules/@dashevo/dashcore-node/lib/services/dashd.js
+index 0cf7f9d..620b6c9 100644
+--- a/node_modules/@dashevo/dashcore-node/lib/services/dashd.js
++++ b/node_modules/@dashevo/dashcore-node/lib/services/dashd.js
+@@ -6,7 +6,7 @@ var spawn = require('child_process').spawn;
+ var util = require('util');
+ var mkdirp = require('mkdirp');
+ var dashcore = require('@dashevo/dashcore-lib');
+-var zmq = require('zeromq');
++var zmq = require('zeromq/v5-compat');
+ var async = require('async');
+ var LRU = require('lru-cache');
+ var DashdRPC = require('@dashevo/dashd-rpc');
+@@ -594,6 +594,8 @@ Dash.prototype._rapidProtectedUpdateTip = function(node, message) {
+ 
+   // Prevent a rapid succession of tip updates
+   if (new Date() - self.lastTip > 1000) {
++    // A deferred update from an earlier block would otherwise roll the tip back.
++    clearTimeout(self.lastTipTimeout);
+     self.lastTip = new Date();
+     self._updateTip(node, message);
+   } else {
+@@ -700,8 +702,13 @@ Dash.prototype._zmqTransactionHandler = function(node, message) {
+       this.subscriptions.rawtransaction[i].emit('dashd/rawtransaction', message.toString('hex'));
+     }
+ 
+-    var tx = dashcore.Transaction();
+-    tx.fromString(message);
++    var tx;
++    try {
++      tx = dashcore.Transaction().fromBuffer(message);
++    } catch (err) {
++      log.error('Failed to parse ZMQ transaction ' + message.toString('hex') + ': ' + err.message);
++      return;
++    }
+     var txid = dashcore.util.buffer.reverse(hash).toString('hex');
+     self._notifyAddressTxidSubscribers(txid, tx);
+ 
+@@ -1909,7 +1916,12 @@ Dash.prototype.getBlock = function(blockArg, callback) {
+           if (err) {
+             return done(self._wrapRPCError(err));
+           }
+-          var blockObj = dashcore.Block.fromString(response.result);
++          var blockObj;
++          try {
++            blockObj = dashcore.Block.fromString(response.result);
++          } catch (parseErr) {
++            return done(new Error('Failed to parse block ' + blockhash + ': ' + parseErr.message));
++          }
+           self.blockCache.set(blockhash, blockObj);
+           done(null, blockObj);
+         });
+@@ -2064,11 +2076,13 @@ Dash.prototype.getBlockHeaders = function(blockArg, callback, nbOfBlockToFetch)
+  */
+ Dash.prototype.estimateFee = function(blocks, callback) {
+   var self = this;
+-  this.client.estimateFee(blocks, function(err, response) {
++  // GoByte Core 0.16 disables estimatefee by default and 0.17 removes it.
++  this.client.estimateSmartFee(blocks, function(err, response) {
+     if (err) {
+       return callback(self._wrapRPCError(err));
+     }
+-    callback(null, response.result);
++    // -1 is what estimatefee returned when the node had too little data.
++    callback(null, _.get(response, 'result.feerate', -1));
+   });
+ };
+ 
+@@ -2158,7 +2172,11 @@ Dash.prototype.getTransaction = function(txid, callback) {
+         return callback(err);
+       }
+       var tx = Transaction();
+-      tx.fromString(transactionData);
++      try {
++        tx.fromString(transactionData);
++      } catch (parseErr) {
++        return callback(new Error('Failed to parse transaction ' + txid + ': ' + parseErr.message));
++      }
+       self.transactionCache.set(txid, tx);
+       callback(null, tx);
+     });

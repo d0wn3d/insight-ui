@@ -20,27 +20,12 @@ msgid "404 Page not found :("
 msgstr "404 页面不存在"
 
 #: public/views/index.html
-msgid ""
-"<strong>insight</strong>  is an <a href=\"http://live.insight.is/\" target="
-"\"_blank\">open-source Bitcoin blockchain explorer</a> with complete REST and "
-"websocket APIs that can be used for writing web wallets and other apps  that "
-"need more advanced blockchain queries than provided by bitcoind RPC.  Check "
-"out the <a href=\"https://github.com/bitpay/insight-ui\" target=\"_blank"
-"\">source code</a>."
-msgstr ""
-"<strong>insight</strong>是一个开源的比特币区块链浏览器。<a href=\"http://live."
-"insight.is/\" target=\"_blank\">支持完整的REST和Web Socket API 调用，可用于编"
-"写Web钱包和其他需要比bitcoind RPC提供的更高级区块链查询的应用程序。查看源代码"
-"</a><a href=\"https://github.com/dashevo/insight-ui\" target=\"_blank\"></a>"
+msgid "<strong>insight</strong> is an <a href=\"https://insight.is/\" target=\"_blank\">open-source GoByte blockchain explorer</a> with complete REST and websocket APIs that can be used for writing web wallets and other apps that need more advanced blockchain queries than provided by gobyted RPC. Check out the <a href=\"https://github.com/d0wn3d/insight-ui\" target=\"_blank\">source code</a>."
+msgstr "<strong>insight</strong>是一个开源的GoByte区块链浏览器。<a href=\"https://insight.is/\" target=\"_blank\">支持完整的REST和Web Socket API 调用，可用于编写Web钱包和其他需要比gobyted RPC提供的更高级区块链查询的应用程序。查看源代码</a><a href=\"https://github.com/d0wn3d/insight-ui\" target=\"_blank\"></a>"
 
 #: public/views/index.html
-msgid ""
-"<strong>insight</strong> is still in development, so be sure to report any "
-"bugs and provide feedback for improvement at our <a href=\"https://github.com/"
-"bitpay/insight/issues\" target=\"_blank\">github issue tracker</a>."
-msgstr ""
-"<strong>该系统</strong>仍在开发中<a href=\"https://github.com/dashevo/insight-ui/"
-"issues\" target=\"_blank\">详情</a>发现问题或提供反馈请报告给我们的开发人员"
+msgid "<strong>insight</strong> is still in development, so be sure to report any bugs and provide feedback for improvement at our <a href=\"https://github.com/d0wn3d/insight-ui/issues\" target=\"_blank\">github issue tracker</a>."
+msgstr "<strong>该系统</strong>仍在开发中<a href=\"https://github.com/d0wn3d/insight-ui/issues\" target=\"_blank\">详情</a>发现问题或提供反馈请报告给我们的开发人员"
 
 #: public/views/index.html
 msgid "About"
@@ -71,12 +56,12 @@ msgid "Best Block"
 msgstr "最好的块"
 
 #: public/views/messages_verify.html
-msgid "Bitcoin comes with a way of signing arbitrary messages."
-msgstr "Bitcoin可以签名任意消息"
+msgid "GoByte comes with a way of signing arbitrary messages."
+msgstr "GoByte可以签名任意消息"
 
 #: public/views/status.html
-msgid "Bitcoin node information"
-msgstr "比特币节点信息"
+msgid "GoByte node information"
+msgstr "GoByte节点信息"
 
 #: public/views/block.html
 msgid "Block"
@@ -105,9 +90,9 @@ msgstr "序列化后的大小 (B)"
 
 #: public/views/includes/connection.html
 msgid ""
-"Can't connect to bitcoind to get live updates from the p2p network. (Tried "
-"connecting to bitcoind at {{host}}:{{port}} and failed.)"
-msgstr "无法连接到BitCoin P2P网络。(尝试{{host}}:{{port}} 连接失败)"
+"Can't connect to gobyted to get live updates from the p2p network. (Tried "
+"connecting to gobyted at {{host}}:{{port}} and failed.)"
+msgstr "无法连接到GoByte P2P网络。(尝试{{host}}:{{port}} 连接失败)"
 
 #: public/views/includes/connection.html
 msgid "Can't connect to insight server. Attempting to reconnect..."
@@ -215,8 +200,8 @@ msgid "Last Block"
 msgstr "最新区块信息"
 
 #: public/views/status.html
-msgid "Last Block Hash (Bitcoind)"
-msgstr "最新区块哈希(Bitcoind)"
+msgid "Last Block Hash (gobyted)"
+msgstr "最新区块哈希(gobyted)"
 
 #: public/views/index.html
 msgid "Latest Blocks"
@@ -435,14 +420,14 @@ msgstr "此地址没有发生过交易"
 #: public/views/transaction_sendraw.html
 msgid ""
 "This form can be used to broadcast a raw transaction in hex format over\n"
-"        the Bitcoin network."
-msgstr "此表单可用于以十六进制格式通过比特币网络广播一个原始事务。"
+"        the GoByte network."
+msgstr "此表单可用于以十六进制格式通过GoByte网络广播一个原始事务。"
 
 #: public/views/messages_verify.html
 msgid ""
 "This form can be used to verify that a message comes from\n"
-"        a specific Bitcoin address."
-msgstr "此表单可用于验证消息是否来自特定的比特币地址。"
+"        a specific GoByte address."
+msgstr "此表单可用于验证消息是否来自特定的GoByte地址。"
 
 #: public/views/status.html
 msgid "Time Offset"

@@ -1,0 +1,32 @@
+{
+  "network": "livenet",
+  "port": 3001,
+  "services": [
+    "dashd",
+    "@dashevo/insight-api",
+    "insight-ui-gobyte",
+    "web"
+  ],
+  "servicesConfig": {
+    "dashd": {
+      "connect": [
+        {
+          "rpchost": "127.0.0.1",
+          "rpcport": 12454,
+          "rpcuser": "gobyterpc",
+          "rpcpassword": "password",
+          "zmqpubrawtx": "tcp://127.0.0.1:28332",
+          "zmqpubrawtxlock": "tcp://127.0.0.1:28332",
+          "zmqpubhashblock": "tcp://127.0.0.1:28332"
+        }
+      ]
+    },
+    "@dashevo/insight-api": {
+      "routePrefix": "insight-api-gobyte"
+    },
+    "insight-ui-gobyte": {
+      "apiPrefix": "insight-api-gobyte",
+      "routePrefix": ""
+    }
+  }
+}

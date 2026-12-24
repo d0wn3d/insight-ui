@@ -1,44 +1,28 @@
-FROM node:20-alpine
+# Build from the repository root: docker build -f docker/Dockerfile -t insight-gobyte .
+FROM node:20-bookworm-slim AS build
 
-RUN apk add --update --no-cache git \
-                                libzmq \
-                                zeromq-dev \
-                                python3 \
-                                make \
-                                g++
+RUN apt-get update && apt-get install -y --no-install-recommends git ca-certificates
 
 WORKDIR /insight
 
-# Pinned so a rebuild cannot pick up an untested dashcore-node or insight-api.
-# Both need dashcore-lib 0.26 or later to read Dash Core v24 blocks.
-ARG DASHCORE_NODE_REF=v7.0.7
-ARG INSIGHT_API_SPEC=@dashevo/insight-api@4.0.10
-
-# Copy dashcore-node
-RUN git clone --branch ${DASHCORE_NODE_REF} --single-branch --depth 1 https://github.com/dashpay/dashcore-node.git .
-
-# Copy config file
-COPY dashcore-node.json .
-
-# Install NPM modules
+COPY package.json package-lock.json ./
 RUN npm ci
 
-ARG VERSION
+COPY . .
+RUN npx bower install --allow-root && npx grunt compile && rm -rf node_modules
 
-# Install Insight modules
-RUN bin/dashcore-node install ${INSIGHT_API_SPEC}
-RUN bin/dashcore-node install @dashevo/insight-ui@${VERSION}
+# The versions are pinned in backend/package-lock.json: newer ones need Dash Core 18 or later
+RUN cd backend && npm ci --omit=dev
 
-FROM node:20-alpine
+FROM node:20-bookworm-slim
 
-LABEL maintainer="Dash Developers <dev@dash.org>"
-LABEL description="Dockerised Insight-Dash"
+LABEL description="Insight explorer for GoByte Core 0.16.2.x and 0.17.x"
 
-WORKDIR /insight
+COPY --from=build --chown=node:node /insight /insight
 
-# Copy project files
-COPY --from=0 /insight/ .
+USER node
+WORKDIR /insight/backend
 
 EXPOSE 3001
 
-CMD ["bin/dashcore-node", "start"]
+CMD ["node_modules/.bin/dashcore-node", "start"]

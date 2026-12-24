@@ -25,8 +25,8 @@ angular.module('insight.address')
     function () {
       return {
         test: function (addressStr) {
-
-          return /^[Xy789][1-9A-Za-z][^OIl]{20,40}/.test(addressStr);
+          // Mainnet: G (P2PKH) and 5 (P2SH). Testnet and regtest: n (P2PKH) and 9 (P2SH).
+          return /^[G5n9][1-9A-HJ-NP-Za-km-z]{33}$/.test(addressStr);
         }
       };
     });

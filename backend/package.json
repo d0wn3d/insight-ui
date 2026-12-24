@@ -1,0 +1,30 @@
+{
+  "name": "insight-gobyte-backend",
+  "description": "Insight API and node service for GoByte Core 0.16.2.x and 0.17.x",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "dashcore-node start",
+    "test": "node --test test/unit.test.js test/api.test.js",
+    "postinstall": "patch-package --error-on-fail"
+  },
+  "dependencies": {
+    "@dashevo/dashcore-lib": "0.19.26",
+    "@dashevo/dashcore-node": "6.2.3",
+    "@dashevo/insight-api": "3.1.2",
+    "insight-ui-gobyte": "file:..",
+    "patch-package": "8.0.1",
+    "zeromq": "6.8.0"
+  },
+  "devDependencies": {
+    "socket.io-client": "2.5.0"
+  },
+  "overrides": {
+    "@dashevo/dashcore-lib": "$@dashevo/dashcore-lib",
+    "zeromq": "$zeromq"
+  }
+}
