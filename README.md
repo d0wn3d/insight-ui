@@ -1,35 +1,81 @@
-# Insight UI
+# Insight UI GoByte
 
-A Dash blockchain explorer web application service for [Dashcore Node](https://github.com/dashevo/dashcore-node) using [Insight API](https://github.com/dashevo/insight-api).
+A GoByte blockchain explorer: the Insight web interface, plus the API and node service it needs, set up for GoByte Core. It is a port of Dash's [Insight UI](https://github.com/dashpay/insight-ui).
 
-## Requirements
+## Versions
 
-Insight 4.0.11 and later need Dash Core v24.0.0 or later. From the `v24` hard fork, older Insight releases cannot read new blocks and older Dash Core releases cannot follow the network. Run Dash Core with `txindex=1`, `addressindex=1`, `spentindex=1` and `timestampindex=1`, and publish ZMQ `zmqpubhashblock`, `zmqpubrawtx` and `zmqpubrawtxlock` on the address Insight connects to.
+One set of versions fits both GoByte Core 0.16.2.x and 0.17.x:
 
-The backend must be dashcore-node 7.0.6 or later with Insight API 4.0.9 or later. The `dashpay/insight` Docker image pins the releases it was tested with.
+| Part | Version | Where |
+| --- | --- | --- |
+| Interface | 4.0.11 | this directory |
+| Insight API | 3.1.2, patched | [`backend/`](backend) |
+| dashcore-node | 6.2.3, patched | [`backend/`](backend) |
+| dashcore-lib | 0.19.26, patched | [`backend/`](backend) |
 
-## Quick Start
+The API and node service are the last releases made for Dash Core 0.17 (2021). Do not update them on their own: from Insight API 3.2.0 and dashcore-node 6.3.0 on they expect Dash Core 18, whose `sendrawtransaction` takes a fee limit where GoByte Core takes `allowhighfees`, so broadcasting a transaction fails.
 
-Please see the guide at [https://bitcore.io/guides/full-node](https://bitcore.io/guides/full-node) for information about getting a block explorer running. This is only the front-end component of the block explorer, and is packaged together with all of the necessary components in [Dashcore](https://github.com/dashevo/dashcore).
+`backend/patches/` holds every change made to those packages for GoByte:
 
-## Getting Started
+- **dashcore-lib**: address prefixes, network magic, ports and seeds.
+- **insight-api**: the block hash comes from the node, because GoByte hashes blocks with NeoScrypt and the library only knows X11. The block reward follows `GetBlockSubsidy()` in GoByte Core. The price comes from CoinGecko and is shown only if it is less than a day old.
+- **dashcore-node**: a ZeroMQ version that runs on current Node.js, fee estimates through `estimatesmartfee`, and a block or transaction it cannot parse no longer stops the service.
 
-To manually install all of the necessary components, you can run these commands:
+The explorer only reads from the node and broadcasts transactions that users submit. It takes no part in consensus.
 
-```bash
-npm install -g @dashevo/dashcore-node@^7.0.6
-dashcore-node create mynode
-cd mynode
-dashcore-node install @dashevo/insight-api@^4.0.9
-dashcore-node install @dashevo/insight-ui
-dashcore-node start
+## Setup
+
+GoByte Core needs these lines in `gobyte.conf`. On a node that ran without the indexes, start it once with `-reindex`.
+
+```
+server=1
+txindex=1
+addressindex=1
+spentindex=1
+timestampindex=1
+zmqpubhashblock=tcp://127.0.0.1:28332
+zmqpubrawtx=tcp://127.0.0.1:28332
+zmqpubrawtxlock=tcp://127.0.0.1:28332
+rpcuser=gobyterpc
+rpcpassword=<a long random password>
 ```
 
-Open a web browser to `http://localhost:3001/insight/`
+Then, with Node.js 20 or later:
+
+```bash
+npm ci
+npm run build
+cd backend
+npm ci
+```
+
+Put the RPC user and password in `backend/dashcore-node.json` and start the explorer:
+
+```bash
+npm start
+```
+
+Open `http://localhost:3001/`. The API is under `/insight-api-gobyte/`, as in the earlier GoByte Insight.
+
+### Docker
+
+```bash
+docker build -f docker/Dockerfile -t insight-gobyte .
+docker run --network host \
+  -v "$PWD/backend/dashcore-node.json:/insight/backend/dashcore-node.json:ro" insight-gobyte
+```
+
+## Tests
+
+`backend/test/regtest.sh` starts a GoByte Core regtest node with 1,010 blocks and the explorer on top of it, then runs a command. It needs Python 3 with [gobyte_hash](https://github.com/d0wn3d/gobyte_hash).
+
+```bash
+export GOBYTED=/path/to/gobyted
+backend/test/regtest.sh npm test --prefix backend # API answers against the node's own
+backend/test/regtest.sh npm test                  # pages, in Chrome
+```
 
 ## Development
-
-To run Insight UI Dash locally in development mode:
 
 Install dependencies:
 
@@ -51,7 +97,7 @@ $ npm run watch
 
 ## Multilanguage support
 
-Insight UI Dash uses [angular-gettext](http://angular-gettext.rocketeer.be) for multilanguage support.
+Insight UI uses [angular-gettext](http://angular-gettext.rocketeer.be) for multilanguage support.
 
 To enable a text to be translated, add the ***translate*** directive to html tags. See more details [here](http://angular-gettext.rocketeer.be/dev-guide/annotate/). Then, run:
 
@@ -76,11 +122,11 @@ compile***.
 
 ## Note
 
-For more details about the [Insight API](https://github.com/dashevo/insight-api) configuration and end-points, go to [Insight API GitHub repository](https://github.com/dashevo/insight-api).
+For the configuration and end-points of the API, see the [Insight API repository](https://github.com/dashpay/insight-api/tree/v3.1.2).
 
 ## Contribute
 
-Contributions and suggestions are welcomed at the [Insight UI Dash GitHub repository](https://github.com/dashevo/insight-ui).
+Contributions and suggestions are welcome at the [GitHub repository](https://github.com/d0wn3d/insight-ui).
 
 
 ## License
