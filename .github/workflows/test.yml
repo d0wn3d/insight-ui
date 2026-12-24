@@ -64,4 +64,4 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - run: docker build -f docker/Dockerfile -t insight-gobyte .
-      - run: docker run --rm insight-gobyte node -e "require('zeromq/v5-compat'); require('insight-ui-gobyte')"
+      - run: docker run --rm insight-gobyte node -e "require('zeromq/v5-compat'); require('insight-ui-gobyte/dashcore-node')"
