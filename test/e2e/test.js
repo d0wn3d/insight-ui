@@ -9,6 +9,9 @@ const TopPanel = require('../../lib/test/pages/TopPanel');
 const StatusPage = require('../../lib/test/pages/StatusPage');
 const BlockPage = require('../../lib/test/pages/BlockPage');
 
+// Run through backend/test/regtest.sh, which sets INSIGHT_URL
+const PAGE_LOAD_MS = 2000;
+
 describe('basic UI tests', () => {
   let url;
   let browser;
@@ -29,13 +32,13 @@ describe('basic UI tests', () => {
           height: 720,
         }))
       .build();
-    url = 'https://insight.testnet.networks.dash.org/insight/';
+    url = process.env.INSIGHT_URL;
   });
 
   describe('Home Page', () => {
     it('should be able to open main page', async () => {
       await browser.get(url);
-      await wait(10000);
+      await wait(PAGE_LOAD_MS);
       const title = await browser.getTitle();
       expect(title).equal('Home | Insight');
     });
@@ -49,7 +52,7 @@ describe('basic UI tests', () => {
 
     it('should be able to open status page', async () => {
       await topPanel.openStatusPage();
-      await wait(10000); // time to complete sync
+      await wait(PAGE_LOAD_MS); // time to complete sync
       const title = await browser.getTitle();
       expect(title).equal('Status | Insight');
 
@@ -95,7 +98,7 @@ describe('basic UI tests', () => {
       expect(miningDifficulty).not.equal('');
 
       const network = await statusPage.getNetwork();
-      expect(network).equal('testnet');
+      expect(network).equal('regtest');
 
       const proxySetting = await statusPage.getProxySetting();
       expect(proxySetting).equal('');
@@ -108,7 +111,7 @@ describe('basic UI tests', () => {
       const blockIdToSearch = '12';
 
       await browser.get(`${url}block/${blockIdToSearch}`);
-      await wait(10000);
+      await wait(PAGE_LOAD_MS);
 
       blockPage = new BlockPage(browser);
 
@@ -130,7 +133,7 @@ describe('basic UI tests', () => {
 
       topPanel.search(blockIdToSearch);
 
-      await wait(10000);
+      await wait(PAGE_LOAD_MS);
 
       // init again after page switch
       blockPage = new BlockPage(browser);
@@ -150,7 +153,7 @@ describe('basic UI tests', () => {
       expect(height).equal(`${blockIdToSearch} (Mainchain)`);
 
       const blockReward = await blockPage.getBlockReward();
-      expect(blockReward).equal('500 DASH');
+      expect(blockReward).equal('15 GBX');
 
       const timestamp = await blockPage.getTimestamp();
       expect(timestamp).not.equal('');
@@ -193,7 +196,7 @@ describe('basic UI tests', () => {
       expect(height).equal(`${blockIdToSearch} (Mainchain)`);
 
       const blockReward = await blockPage.getBlockReward();
-      expect(blockReward).equal('500 DASH');
+      expect(blockReward).equal('15 GBX');
 
       const timestamp = await blockPage.getTimestamp();
       expect(timestamp).not.equal('');

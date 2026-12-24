@@ -13,6 +13,11 @@ angular.module('insight.status').controller('StatusController',
           angular.extend($scope, d);
         },
         function(e) {
+          if (/Unable to find any chainlock/.test(e.data)) {
+            $scope.loaded = 1;
+            $scope.noChainLock = true;
+            return;
+          }
           $scope.error = 'API ERROR: ' + e.data;
         });
     };

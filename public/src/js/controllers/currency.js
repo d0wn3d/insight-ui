@@ -10,20 +10,38 @@ angular.module('insight.currency', ['ui.router','ui.bootstrap']).controller('Cur
       return Math.round(x * Math.pow(10, n)) / Math.pow(10, n);
     };
 
+    // The API answers a rate of 0 when it knows no current price.
+    var _loadRate = function() {
+      Currency.get({}, function(res) {
+        var currency = $rootScope.currency;
+        currency.bitstamp = res.data.bitstamp;
+        if (currency.symbol !== 'USD') return;
+        if (currency.bitstamp > 0) {
+          currency.factor = currency.bitstamp;
+        } else {
+          currency.symbol = 'GBX';
+          currency.factor = 1;
+        }
+      });
+    };
+
     $rootScope.currency.getConvertion = function(value) {
       value = value * 1; // Convert to number
 
       if (!isNaN(value) && typeof value !== 'undefined' && value !== null) {
-        if (value === 0.00000000) return '0 ' + this.symbol; // fix value to show
+        // Without a price, USD amounts would be wrong
+        var symbol = this.symbol === 'USD' && !(this.bitstamp > 0) ? 'GBX' : this.symbol;
+
+        if (value === 0.00000000) return '0 ' + symbol; // fix value to show
 
         var response;
 
-        if (this.symbol === 'USD') {
+        if (symbol === 'USD') {
           response = _roundFloat((value * this.factor), 2);
-        } else if (this.symbol === 'mDASH') {
+        } else if (symbol === 'mGBX') {
           this.factor = 1000;
           response = _roundFloat((value * this.factor), 5);
-        } else if (this.symbol === 'uDASH') {
+        } else if (symbol === 'uGBX') {
           this.factor = 1000000;
           response = _roundFloat((value * this.factor), 2);
         } else {
@@ -33,7 +51,7 @@ angular.module('insight.currency', ['ui.router','ui.bootstrap']).controller('Cur
         // prevent sci notation
         if (response < 1e-7) response=response.toFixed(8);
 
-        return response + ' ' + this.symbol;
+        return response + ' ' + symbol;
       }
 
       return 'value error';
@@ -44,12 +62,10 @@ angular.module('insight.currency', ['ui.router','ui.bootstrap']).controller('Cur
       localStorage.setItem('insight-currency', currency);
 
       if (currency === 'USD') {
-        Currency.get({}, function(res) {
-          $rootScope.currency.factor = $rootScope.currency.bitstamp = res.data.bitstamp;
-        });
-      } else if (currency === 'mDASH') {
+        _loadRate();
+      } else if (currency === 'mGBX') {
         $rootScope.currency.factor = 1000;
-      } else if (currency === 'uDASH') {
+      } else if (currency === 'uGBX') {
         $rootScope.currency.factor = 1000000;
       } else {
         $rootScope.currency.factor = 1;
@@ -57,8 +73,6 @@ angular.module('insight.currency', ['ui.router','ui.bootstrap']).controller('Cur
     };
 
     // Get initial value
-    Currency.get({}, function(res) {
-      $rootScope.currency.factor = $rootScope.currency.bitstamp = res.data.bitstamp;
-    });
+    _loadRate();
 
   });

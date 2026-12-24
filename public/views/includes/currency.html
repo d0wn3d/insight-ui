@@ -2,17 +2,17 @@
   {{currency.symbol}} <span class="caret"></span>
 </a>
 <ul uib-dropdown-menu>
-  <li>
+  <li data-ng-show="currency.bitstamp > 0">
   <a data-ng-click="setCurrency('USD')" data-ng-class="{active: currency.symbol == 'USD'}">USD</a>
   </li>
   <li>
-  <a data-ng-click="setCurrency('DASH')" data-ng-class="{active: currency.symbol == 'DASH'}">DASH</a>
+  <a data-ng-click="setCurrency('GBX')" data-ng-class="{active: currency.symbol == 'GBX'}">GBX</a>
   </li>
   <li>
-  <a data-ng-click="setCurrency('mDASH')" data-ng-class="{active: currency.symbol == 'mDASH'}">mDASH</a>
+  <a data-ng-click="setCurrency('mGBX')" data-ng-class="{active: currency.symbol == 'mGBX'}">mGBX</a>
   </li> 
   <li>
-  <a data-ng-click="setCurrency('uDASH')" data-ng-class="{active: currency.symbol == 'uDASH'}">uDASH</a>
+  <a data-ng-click="setCurrency('uGBX')" data-ng-class="{active: currency.symbol == 'uGBX'}">uGBX</a>
   </li>
 </ul>
 

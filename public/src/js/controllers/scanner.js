@@ -112,7 +112,7 @@ angular.module('insight.system').controller('ScannerController',
     qrcode.callback = function(data) {
       _scanStop();
 
-      var str = (data.indexOf('dash:') === 0) ? data.substring(8) : data;
+      var str = data.replace(/^gobyte:/i, '').split('?')[0];
       console.log('QR code detected: ' + str);
       $searchInput
         .val(str)
